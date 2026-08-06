@@ -10,14 +10,14 @@
     --bg:#f4f6f9; --card:#ffffff; --text:#1a2233; --sub:#6b7688;
     --accent:#0176d3; --accent-dark:#014486; --ok:#2e7d32; --ng:#c62828;
     --ok-bg:#e8f5e9; --ng-bg:#ffebee; --border:#dde3ec; --memo-bg:#fffbe6;
-    --flag:#e65100;
+    --flag:#e65100; --disabled:#c3ccd8;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); font-size:16px; line-height:1.6;}
   .wrap{max-width:640px; margin:0 auto; padding:12px 14px 80px;}
   header{background:var(--accent-dark); color:#fff; padding:14px; text-align:center;}
   header h1{margin:0; font-size:17px; font-weight:700;}
-  header .sub{font-size:12px; opacity:.9; cursor:pointer;}
+  header .sub{font-size:12px; opacity:.9; cursor:pointer; margin-top:2px;}
   header .sub .countdown{font-weight:700; text-decoration:underline; text-underline-offset:2px;}
   .card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin:12px 0; box-shadow:0 1px 3px rgba(0,0,0,.05);}
   .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;}
@@ -29,10 +29,12 @@
   .btn-warn{background:#fff3e0; color:#e65100;}
   .btn-small{width:auto; padding:8px 14px; font-size:13px;}
   .btn-desc{font-size:11px; color:var(--sub); margin:-2px 2px 8px; line-height:1.5;}
+  button:disabled{background:var(--disabled) !important; color:#fff !important; cursor:default; box-shadow:none;}
   .choice{display:block; text-align:left; background:#f8fafc; border:2px solid var(--border); margin:7px 0; padding:12px; border-radius:10px;}
   .choice.selected{border-color:var(--accent); background:#e6f2fb;}
   .choice.correct{border-color:var(--ok); background:var(--ok-bg);}
   .choice.wrong{border-color:var(--ng); background:var(--ng-bg);}
+  .choice.locked{opacity:.55;}
   .badge{display:inline-block; font-size:11px; padding:2px 8px; border-radius:99px; background:#e6f2fb; color:var(--accent-dark); margin-right:6px;}
   .result-ok{color:var(--ok); font-weight:700; font-size:18px;}
   .result-ng{color:var(--ng); font-weight:700; font-size:18px;}
@@ -51,43 +53,121 @@
   .flagbtn.on{opacity:1; filter:none;}
   .qtop{display:flex; justify-content:space-between; align-items:center;}
   .ai-preview{white-space:pre-wrap; font-size:12px; background:#f8fafc; border:1px dashed var(--border); border-radius:8px; padding:10px; color:var(--sub); margin:6px 0 0;}
-  .toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#333; color:#fff; padding:10px 18px; border-radius:99px; font-size:13px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:99;}
+  .toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#333; color:#fff; padding:10px 18px; border-radius:99px; font-size:13px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:99; max-width:88%; text-align:center;}
   .toast.show{opacity:1;}
   h2{font-size:16px; margin:4px 0 10px;}
   .hidden{display:none;}
+
+  /* ---- v0.5 追加 ---- */
+  .note{font-size:11px; color:var(--sub); background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-top:10px; line-height:1.6;}
+  .note-toggle{font-size:11px; color:var(--accent); text-align:center; margin-top:8px; cursor:pointer;}
+  .selrow{display:flex; gap:8px; margin:2px 0 10px;}
+  .selrow>label{flex:1; font-size:11px; color:var(--sub);}
+  .selrow select{width:100%; font-family:inherit; font-size:14px; padding:9px 8px; border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--text); margin-top:2px;}
+  .modal{position:fixed; inset:0; background:rgba(10,20,35,.45); display:flex; align-items:center; justify-content:center; z-index:100; padding:20px;}
+  .modal-card{background:var(--card); border-radius:14px; padding:18px; width:100%; max-width:340px;}
+  .modal-card input[type=date]{width:100%; font-family:inherit; font-size:16px; padding:10px; border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--text);}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+  .chip{width:auto; margin:0; font-size:12px; padding:6px 12px; border-radius:99px; background:#e9eef5; color:var(--sub);}
+  .chip.on{background:var(--accent); color:#fff; font-weight:700;}
+  .searchbox{width:100%; font-family:inherit; font-size:14px; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px;}
+  .res-pct{font-size:46px; font-weight:800; line-height:1.1; color:var(--accent);}
+  .res-pct.low{color:var(--ng);} .res-pct.high{color:var(--ok);}
+  .res-sub{font-size:13px; color:var(--sub);}
+  .catbar{margin:8px 0;}
+  .catbar .cl{display:flex; justify-content:space-between; font-size:12px;}
+  .catbar .bar{height:7px; background:var(--border); border-radius:4px; overflow:hidden; margin-top:3px;}
+  .catbar .bar>div{height:100%; background:var(--accent);}
+  details.acc{border:1px solid var(--border); border-radius:10px; padding:0; margin-top:12px; background:#fbfcfe;}
+  details.acc>summary{cursor:pointer; padding:10px 12px; font-size:13px; font-weight:600; list-style:none;}
+  details.acc>summary::-webkit-details-marker{display:none;}
+  details.acc>summary::after{content:' ▾'; color:var(--sub); font-weight:400;}
+  details.acc[open]>summary::after{content:' ▴';}
+  details.acc .acc-body{padding:0 12px 12px;}
+  details.card>summary{cursor:pointer; font-size:16px; font-weight:700; list-style:none;}
+  details.card>summary::-webkit-details-marker{display:none;}
+  details.card>summary::after{content:' ▾'; color:var(--sub); font-weight:400;}
+  details.card[open]>summary::after{content:' ▴';}
+  details.card[open]>summary{margin-bottom:10px;}
+  .setinfo{font-size:11px; color:var(--sub); text-align:center; margin-top:4px;}
 </style>
 </head>
 <body>
 <header>
   <h1>Sales Cloud コンサルタント 問題演習</h1>
-  <div class="sub" id="examline" onclick="pickExamDate()"></div>
-  <input type="date" id="exam-date" style="position:absolute; opacity:0; width:1px; height:1px; border:0; padding:0;" onchange="setExamDate(this.value)">
+  <div class="sub" id="examline" onclick="openExamPanel()"></div>
 </header>
+
+<!-- 試験日設定モーダル -->
+<div class="modal hidden" id="exam-modal">
+  <div class="modal-card">
+    <h2>🎯 試験日の設定</h2>
+    <input type="date" id="exam-input">
+    <div class="btn-desc" style="margin-top:8px;">過ぎた日付でも自由に設定・変更できます。空欄で保存するか「設定を消す」でカウントダウンを非表示にできます。</div>
+    <div class="row">
+      <button class="btn-main" onclick="saveExamDate()">保存</button>
+      <button class="btn-sub" onclick="clearExamDate()">設定を消す</button>
+    </div>
+    <button class="btn-sub" onclick="closeExamPanel()">閉じる</button>
+  </div>
+</div>
+
 <div class="wrap">
 
-  <!-- ホーム画面 -->
+  <!-- ========== ホーム画面 ========== -->
   <div id="home">
     <div class="card">
       <div class="stats">
         <div><div class="num" id="st-total">0</div><div class="lbl">総回答数</div></div>
-        <div><div class="num" id="st-rate">-</div><div class="lbl">直近正答率</div></div>
+        <div><div class="num" id="st-rate">-</div><div class="lbl">直近正答率<br>（直近20回答）</div></div>
         <div><div class="num" id="st-done">0/0</div><div class="lbl">着手済み問題</div></div>
       </div>
+      <div class="note hidden" id="rate-note"></div>
+      <div class="note-toggle" onclick="toggleRateNote()" id="rate-note-btn">ⓘ 直近正答率の算出ロジックを見る</div>
     </div>
+
+    <!-- 前回の続き -->
+    <div class="card hidden" id="resume-card">
+      <h2>▶ 前回の続き</h2>
+      <div style="font-size:13px; color:var(--sub); margin-bottom:8px;" id="resume-desc"></div>
+      <button class="btn-main" onclick="resumeSession()">続きから再開</button>
+      <button class="btn-sub btn-small" onclick="discardSession()">破棄する</button>
+    </div>
+
+    <!-- 演習 -->
     <div class="card">
       <h2>演習をはじめる</h2>
-      <button class="btn-main" onclick="startQuiz('all')">全問演習（順番）</button>
-      <button class="btn-main" onclick="startQuiz('shuffle')">全問演習（シャッフル）</button>
-      <button class="btn-warn" onclick="startQuiz('wrong')">間違えた問題だけ復習</button>
-      <button class="btn-warn" onclick="startQuiz('flagged')">🚩 フラグを付けた問題</button>
-      <button class="btn-sub" onclick="startQuiz('unanswered')">未回答の問題だけ</button>
+      <div class="selrow">
+        <label>問題数<select id="set-size"></select></label>
+        <label>分野<select id="set-cat"></select></label>
+      </div>
+      <button class="btn-main" id="btn-start-set" onclick="startSet()">演習スタート</button>
+      <div class="btn-desc">弱点優先で出題します：①直近で間違えた問題（最大3割）→②未回答の問題（正答率の低い分野を優先）→③正解済みで最後に解いてから時間が経った問題、の順に選ばれます。</div>
+      <div class="row" style="margin-top:6px;">
+        <button class="btn-warn" onclick="startFilterSet('wrong')">間違えた問題</button>
+        <button class="btn-warn" onclick="startFilterSet('flagged')">🚩 フラグ</button>
+      </div>
+      <details class="acc">
+        <summary>その他の演習モード</summary>
+        <div class="acc-body">
+          <button class="btn-sub" onclick="startFilterSet('unanswered')">未回答の問題だけ（全件）</button>
+          <button class="btn-sub" onclick="startFilterSet('shuffle')">全問通し演習（シャッフル）</button>
+          <button class="btn-sub" onclick="startFilterSet('all')">全問通し演習（ID順）</button>
+        </div>
+      </details>
     </div>
+
+    <!-- 分野別成績 -->
     <div class="card">
-      <h2>問題一覧・成績</h2>
-      <div id="qlist"></div>
+      <h2>分野別の成績</h2>
+      <div id="cat-stats"></div>
+      <button class="btn-sub" style="margin-top:10px;" onclick="showBank()">📚 問題データベースを開く</button>
+      <div class="btn-desc">全120問の一覧・成績確認と、特定の問題への復習ジャンプができます。</div>
     </div>
-    <div class="card">
-      <h2>データ管理</h2>
+
+    <!-- データ管理 -->
+    <details class="card">
+      <summary>データ管理</summary>
       <button class="btn-sub" onclick="exportData()">学習記録をエクスポート（バックアップ）</button>
       <div class="btn-desc">回答履歴・メモ・フラグ・問題データをJSONファイルとして保存します。端末やブラウザを変えるときや、記録の消失に備えるバックアップ用です。</div>
       <button class="btn-sub" onclick="document.getElementById('imp').click()">JSONを読み込み（復元・問題追加）</button>
@@ -95,10 +175,23 @@
       <input type="file" id="imp" accept=".json" class="hidden" onchange="importBank(this)">
       <button class="btn-sub" style="color:var(--ng)" onclick="resetProgress()">学習記録をリセット</button>
       <div class="btn-desc">回答履歴・メモ・フラグをすべて削除します（問題データは残ります）。</div>
-    </div>
+    </details>
   </div>
 
-  <!-- 出題画面 -->
+  <!-- ========== 問題データベース画面 ========== -->
+  <div id="bankview" class="hidden">
+    <div class="card">
+      <h2>📚 問題データベース</h2>
+      <input type="text" class="searchbox" id="bank-search" placeholder="問題文を検索…" oninput="renderBank()">
+      <div class="chips" id="bank-chips"></div>
+      <select id="bank-cat" onchange="renderBank()" style="width:100%; font-family:inherit; font-size:14px; padding:9px 8px; border:1px solid var(--border); border-radius:8px; background:#fff; margin-bottom:6px;"></select>
+      <div class="qmeta" id="bank-count"></div>
+      <div id="qlist"></div>
+    </div>
+    <button class="btn-sub" onclick="goHome()">← ホームへ戻る</button>
+  </div>
+
+  <!-- ========== 出題画面 ========== -->
   <div id="quiz" class="hidden">
     <div id="pwrap">
       <div class="progressbar"><div id="pbar" style="width:0%"></div></div>
@@ -111,33 +204,65 @@
       </div>
       <p id="qtext" style="font-weight:600;"></p>
       <div id="choices"></div>
-      <button class="btn-main" id="btn-answer" onclick="checkAnswer()">回答する</button>
+      <button class="btn-main" id="btn-answer" onclick="checkAnswer()" disabled>回答する</button>
       <div id="feedback" class="hidden">
         <div id="result"></div>
         <div class="explain" id="explain"></div>
         <div class="hist" id="qhist"></div>
-        <p style="font-size:13px; margin:12px 0 4px; font-weight:600;">📝 この問題のメモ</p>
-        <textarea id="memo" placeholder="気になったポイント、覚え方など（自動保存）" oninput="saveMemo()"></textarea>
-        <div class="btn-desc" style="margin-top:6px;">🤖 下のボタンで問題文・選択肢・正解をコピーし、ClaudeやChatGPTなどのAIチャットに貼り付けると、詳しい解説をもらえます。</div>
-        <div class="row" style="margin:0;">
-          <button class="btn-sub btn-small" onclick="copyForAI()">🤖 AIに質問する文をコピー</button>
-          <button class="btn-sub btn-small" id="ai-prev-btn" onclick="toggleAiPreview()">コピー内容を見る ▾</button>
-        </div>
-        <pre id="ai-preview" class="ai-preview hidden"></pre>
+        <details class="acc" id="memo-acc">
+          <summary id="memo-summary">📝 この問題のメモ</summary>
+          <div class="acc-body">
+            <textarea id="memo" placeholder="気になったポイント、覚え方など（自動保存）" oninput="saveMemo()"></textarea>
+          </div>
+        </details>
+        <details class="acc">
+          <summary>🤖 AIに詳しい解説をもらう</summary>
+          <div class="acc-body">
+            <div class="btn-desc">下のボタンで問題文・選択肢・正解をコピーし、ClaudeやChatGPTなどのAIチャットに貼り付けると、詳しい解説をもらえます。</div>
+            <div class="row" style="margin:0;">
+              <button class="btn-sub btn-small" onclick="copyForAI()">🤖 質問文をコピー</button>
+              <button class="btn-sub btn-small" id="ai-prev-btn" onclick="toggleAiPreview()">コピー内容を見る ▾</button>
+            </div>
+            <pre id="ai-preview" class="ai-preview hidden"></pre>
+          </div>
+        </details>
       </div>
       <div class="row" id="navrow" style="margin-top:10px;">
         <button class="btn-sub" id="btn-prev" onclick="prevQ()">← 前の問題</button>
         <button class="btn-main" id="btn-next" onclick="nextQ()">次の問題 →</button>
       </div>
     </div>
-    <button class="btn-sub" onclick="goHome()">中断してホームへ</button>
+    <button class="btn-sub" onclick="pauseToHome()" id="btn-pause">中断してホームへ（続きから再開できます）</button>
+  </div>
+
+  <!-- ========== リザルト画面 ========== -->
+  <div id="resultview" class="hidden">
+    <div class="card" style="text-align:center;">
+      <div class="qmeta" id="res-title"></div>
+      <div class="res-pct" id="res-pct">-</div>
+      <div class="res-sub" id="res-sub"></div>
+      <div class="setinfo" id="res-compo"></div>
+    </div>
+    <div class="card">
+      <h2>このセットの分野別</h2>
+      <div id="res-cats"></div>
+    </div>
+    <div class="card hidden" id="res-wrong-card">
+      <h2>間違えた問題</h2>
+      <div id="res-wrong"></div>
+    </div>
+    <div class="card">
+      <button class="btn-main" onclick="startSet()">もう1セット（同じ設定）</button>
+      <button class="btn-warn" id="btn-review-wrong" onclick="reviewSetWrong()">このセットの間違いを復習</button>
+      <button class="btn-sub" onclick="goHome()">ホームへ</button>
+    </div>
   </div>
 
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-// ===== 問題データ（Claude作成のオリジナル60問。差し替え・追加可能） =====
+// ===== 問題データ（Claude作成のオリジナル120問。差し替え・追加可能） =====
 const DEFAULT_BANK = [
  {"id": "sc001", "cat": "専門知識の応用", "text": "あるコンサルタントが、リードから商談への標準的な営業プロセスを設計しています。マーケティング部門が獲得したリードのうち、条件を満たしたものだけをインサイドセールスに割り当てたいという要件があります。推奨されるソリューションはどれですか？", "choices": ["すべてのリードを手動でレビューして割り当てる", "リード割り当てルールを使用して条件に基づき自動割り当てする", "ワークフロールールでToDoを作成する", "リードを商談に直接変換する"], "answers": [1], "explain": "リード割り当てルール（Lead Assignment Rules）は、条件（業種、地域、スコアなど）に基づいてリードを適切なユーザーやキューに自動的に割り当てる標準機能です。手動レビューはスケールせず、ワークフローのToDo作成は割り当ての要件を満たしません。"},
  {"id": "sc002", "cat": "専門知識の応用", "text": "営業マネージャーは、商談フェーズごとに営業担当者が入力すべき項目を統制し、フェーズを進める際に特定項目の入力を必須にしたいと考えています。最も適切な機能はどれですか？", "choices": ["入力規則（Validation Rule）とパスの組み合わせ", "項目レベルセキュリティ", "商談チーム", "ロールアップ集計項目"], "answers": [0], "explain": "パス（Path）でフェーズごとの重要項目とガイダンスを表示し、入力規則でフェーズ遷移時の必須入力を強制するのが定番の組み合わせです。項目レベルセキュリティは表示/編集権限の制御であり、条件付き必須化はできません。"},
@@ -262,10 +387,16 @@ const DEFAULT_BANK = [
 ];
 
 // ===== 状態管理 =====
-const LS_BANK='scq_bank', LS_PROG='scq_progress', LS_EXAM='scq_exam_date';
+const LS_BANK='scq_bank', LS_PROG='scq_progress', LS_EXAM='scq_exam_date',
+      LS_SESS='scq_session', LS_SETOPT='scq_setopt';
+const RECENT_N = 20;   // 直近正答率の対象件数
+
 let bank = loadBank();
 let prog = JSON.parse(localStorage.getItem(LS_PROG)||'{}');
-let queue=[], idx=0, current=null, selected=new Set(), answered=false, browseMode=false;
+let queue=[], idx=0, current=null, selected=new Set(), answered=false;
+let browseMode=false, returnTo='home';
+let sess=null, lastResult=null;
+let bankFilter='all';
 
 function loadBank(){
   try{ const b=JSON.parse(localStorage.getItem(LS_BANK)); if(Array.isArray(b)&&b.length) return b; }catch(e){}
@@ -273,8 +404,17 @@ function loadBank(){
 }
 function saveProg(){ localStorage.setItem(LS_PROG, JSON.stringify(prog)); }
 function p(id){ if(!prog[id]) prog[id]={attempts:[],memo:""}; return prog[id]; }
+function qById(id){ return bank.find(q=>q.id===id); }
+function qNum(id){ return bank.findIndex(q=>q.id===id)+1; }
+function lastAttempt(id){ const a=(prog[id]||{}).attempts||[]; return a.length? a[a.length-1] : null; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function showView(v){
+  ['home','bankview','quiz','resultview'].forEach(x=>
+    document.getElementById(x).classList.toggle('hidden', x!==v));
+  window.scrollTo(0,0);
+}
 
-// ===== 試験日カウントダウン =====
+// ===== 試験日 =====
 function renderExam(){
   const el=document.getElementById('examline');
   const d=localStorage.getItem(LS_EXAM);
@@ -283,134 +423,394 @@ function renderExam(){
   const exam=new Date(d+'T00:00:00');
   const days=Math.round((exam-today)/864e5);
   const dstr=d.replace(/-/g,'/');
-  if(days>0) el.innerHTML=`🎯 試験日 ${dstr} — <span class="countdown">あと${days}日</span>`;
-  else if(days===0) el.innerHTML=`🔥 <span class="countdown">本日が試験日です！がんばって！</span>`;
-  else el.innerHTML=`📅 試験日 ${dstr}（終了）— <span class="countdown">タップして次の目標を設定</span>`;
+  if(days>0)       el.innerHTML=`🎯 試験日 ${dstr} — <span class="countdown">あと${days}日</span>`;
+  else if(days===0)el.innerHTML=`🔥 <span class="countdown">本日が試験日です！がんばって！</span>`;
+  else             el.innerHTML=`📅 試験日 ${dstr}（終了）— <span class="countdown">タップして変更</span>`;
 }
-function pickExamDate(){
-  const el=document.getElementById('exam-date');
-  el.value=localStorage.getItem(LS_EXAM)||'';
-  if(el.showPicker){ try{ el.showPicker(); return; }catch(e){} }
-  el.click();
+function openExamPanel(){
+  document.getElementById('exam-input').value = localStorage.getItem(LS_EXAM)||'';
+  document.getElementById('exam-modal').classList.remove('hidden');
 }
-function setExamDate(v){
-  if(!v) return;
+function closeExamPanel(){ document.getElementById('exam-modal').classList.add('hidden'); }
+function saveExamDate(){
+  const v=document.getElementById('exam-input').value;
+  if(!v){ clearExamDate(); return; }
   localStorage.setItem(LS_EXAM, v);
-  renderExam();
-  toast('試験日を設定しました');
+  renderExam(); closeExamPanel(); toast('試験日を設定しました');
 }
+function clearExamDate(){
+  localStorage.removeItem(LS_EXAM);
+  renderExam(); closeExamPanel(); toast('試験日の設定を消しました');
+}
+
+// ===== 集計 =====
+function allAttempts(){
+  const out=[];
+  bank.forEach(q=>((prog[q.id]||{}).attempts||[]).forEach(a=>out.push({id:q.id, cat:q.cat, t:a.t, c:a.c})));
+  return out.sort((a,b)=>a.t-b.t);
+}
+function recentRate(){
+  const all=allAttempts();
+  const r=all.slice(-RECENT_N);
+  if(!r.length) return {pct:null, n:0, total:all.length};
+  return {pct: Math.round(100*r.filter(x=>x.c).length/r.length), n:r.length, total:all.length};
+}
+function catRateMap(){
+  const m={};
+  bank.forEach(q=>{ if(!m[q.cat]) m[q.cat]={ok:0,n:0,q:0,done:0}; m[q.cat].q++;
+    const a=(prog[q.id]||{}).attempts||[];
+    if(a.length) m[q.cat].done++;
+    a.forEach(x=>{ m[q.cat].n++; if(x.c) m[q.cat].ok++; });
+  });
+  return m;
+}
+function catList(){ return [...new Set(bank.map(q=>q.cat))]; }
 
 // ===== ホーム =====
 function renderHome(){
-  let total=0, recent=[], done=0;
-  bank.forEach(q=>{
-    const a=(prog[q.id]&&prog[q.id].attempts)||[];
-    total+=a.length; if(a.length)done++;
-    if(a.length) recent.push(a[a.length-1].c);
-  });
-  document.getElementById('st-total').textContent=total;
-  document.getElementById('st-rate').textContent= recent.length? Math.round(100*recent.filter(x=>x).length/recent.length)+'%':'-';
+  const all=allAttempts();
+  const rr=recentRate();
+  let done=0; bank.forEach(q=>{ if(((prog[q.id]||{}).attempts||[]).length) done++; });
+  document.getElementById('st-total').textContent=all.length;
+  document.getElementById('st-rate').textContent= rr.pct===null? '-' : rr.pct+'%';
   document.getElementById('st-done').textContent=done+'/'+bank.length;
-  const list=document.getElementById('qlist');
-  list.innerHTML='';
-  bank.forEach((q,i)=>{
-    const pr=prog[q.id]||{};
-    const a=pr.attempts||[];
-    const last=a.length? a[a.length-1].c : null;
-    const color= last===null? '#c5ccd6' : last? 'var(--ok)':'var(--ng)';
-    const memoMark = pr.memo? ' 📝':'';
-    const flagMark = pr.flag? ' 🚩':'';
-    const el=document.createElement('div');
-    el.className='qlist-item';
-    el.innerHTML=`<div class="dot" style="background:${color}"></div><div style="flex:1">Q${i+1} [${q.cat}] ${q.text.slice(0,28)}…${flagMark}${memoMark}</div><div style="color:var(--sub)">${a.map(x=>x.c?'○':'×').join('')}</div>`;
-    el.onclick=()=>{ browseMode=true; queue=bank.map((_,j)=>j); idx=i; showQuiz(); };
-    list.appendChild(el);
+  document.getElementById('rate-note').innerHTML=
+    `<b>直近正答率の算出ロジック</b><br>`+
+    `全問題の回答履歴を時系列に並べ、<b>新しい順に最大${RECENT_N}件</b>を取り出して「正解した件数 ÷ 取り出した件数」で算出しています。`+
+    `同じ問題を複数回解いた場合は、1回の回答を1件として数えます（累計ではなく直近の実力を見るための指標です）。<br>`+
+    `現在の対象：<b>直近${rr.n}件</b>（総回答数 ${rr.total}件）`;
+
+  // 分野別
+  const cm=catRateMap(); const box=document.getElementById('cat-stats'); box.innerHTML='';
+  catList().forEach(c=>{
+    const s=cm[c]; const pct= s.n? Math.round(100*s.ok/s.n) : null;
+    const d=document.createElement('div'); d.className='catbar';
+    d.innerHTML=`<div class="cl"><span>${c}</span><span style="color:var(--sub)">${pct===null?'未着手':pct+'%'}（${s.done}/${s.q}問 着手）</span></div>`+
+                `<div class="bar"><div style="width:${pct===null?0:pct}%; background:${pct===null?'var(--border)':(pct>=70?'var(--ok)':pct>=50?'var(--accent)':'var(--ng)')}"></div></div>`;
+    box.appendChild(d);
   });
+
+  // 前回の続き
+  const rc=document.getElementById('resume-card');
+  if(sess && sess.ids && sess.idx < sess.ids.length){
+    rc.classList.remove('hidden');
+    const dt=new Date(sess.savedAt||sess.startedAt);
+    document.getElementById('resume-desc').textContent=
+      `${sess.label}／${sess.idx} / ${sess.ids.length}問まで完了（${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}）`;
+  } else rc.classList.add('hidden');
+}
+function toggleRateNote(){
+  const n=document.getElementById('rate-note'), b=document.getElementById('rate-note-btn');
+  const show=n.classList.contains('hidden');
+  n.classList.toggle('hidden', !show);
+  b.textContent= show? 'ⓘ 閉じる' : 'ⓘ 直近正答率の算出ロジックを見る';
+}
+function initSelectors(){
+  const opt=JSON.parse(localStorage.getItem(LS_SETOPT)||'{"size":10,"cat":"__all__"}');
+  const ss=document.getElementById('set-size');
+  ss.innerHTML=[5,10,20,30].map(n=>`<option value="${n}">${n}問</option>`).join('');
+  ss.value=opt.size||10;
+  const sc=document.getElementById('set-cat');
+  sc.innerHTML='<option value="__all__">すべての分野</option>'+catList().map(c=>`<option value="${c}">${c}</option>`).join('');
+  sc.value = catList().includes(opt.cat)? opt.cat : '__all__';
+  const bc=document.getElementById('bank-cat');
+  bc.innerHTML='<option value="__all__">すべての分野</option>'+catList().map(c=>`<option value="${c}">${c}</option>`).join('');
+  ss.onchange=sc.onchange=()=>{ saveSetOpt(); updateStartLabel(); };
+  updateStartLabel();
+}
+function saveSetOpt(){
+  localStorage.setItem(LS_SETOPT, JSON.stringify({
+    size:+document.getElementById('set-size').value,
+    cat:document.getElementById('set-cat').value }));
+}
+function updateStartLabel(){
+  const n=document.getElementById('set-size').value;
+  document.getElementById('btn-start-set').textContent=`${n}問スタート（弱点優先）`;
+}
+
+// ===== セット出題 =====
+function pickSet(size, cat){
+  const pool = bank.filter(q=> cat==='__all__' || q.cat===cat);
+  const cm=catRateMap();
+  const rateOf = c => (cm[c] && cm[c].n) ? cm[c].ok/cm[c].n : 0.5;
+  const wrong=[], unans=[], done=[];
+  pool.forEach(q=>{ const l=lastAttempt(q.id); if(!l) unans.push(q); else if(!l.c) wrong.push(q); else done.push(q); });
+  wrong.sort((a,b)=> lastAttempt(a.id).t - lastAttempt(b.id).t);
+  shuffle(unans); unans.sort((a,b)=> rateOf(a.cat)-rateOf(b.cat));
+  done.sort((a,b)=> lastAttempt(a.id).t - lastAttempt(b.id).t);
+  const out=[], compo={wrong:0, unans:0, done:0};
+  const wq=Math.min(wrong.length, Math.round(size*0.3));
+  for(let i=0;i<wq;i++){ out.push(wrong[i]); compo.wrong++; }
+  for(let i=0; out.length<size && i<unans.length; i++){ out.push(unans[i]); compo.unans++; }
+  for(let i=wq; out.length<size && i<wrong.length; i++){ out.push(wrong[i]); compo.wrong++; }
+  for(let i=0; out.length<size && i<done.length; i++){ out.push(done[i]); compo.done++; }
+  shuffle(out);
+  return {ids: out.map(q=>q.id), compo};
+}
+function startSet(){
+  const size=+document.getElementById('set-size').value;
+  const cat=document.getElementById('set-cat').value;
+  saveSetOpt();
+  const {ids,compo}=pickSet(size,cat);
+  if(!ids.length){ toast('対象の問題がありません'); return; }
+  beginSession(`${cat==='__all__'?'弱点優先':cat} ${ids.length}問セット`, ids, {compo});
+}
+function startFilterSet(mode){
+  let ids=bank.map(q=>q.id), label='';
+  if(mode==='all'){ label='全問通し演習（ID順）'; }
+  if(mode==='shuffle'){ ids=shuffle(ids.slice()); label='全問通し演習（シャッフル）'; }
+  if(mode==='wrong'){ ids=ids.filter(id=>{const l=lastAttempt(id); return l&&!l.c;}); label='間違えた問題の復習'; }
+  if(mode==='unanswered'){ ids=ids.filter(id=>!lastAttempt(id)); label='未回答の問題'; }
+  if(mode==='flagged'){ ids=ids.filter(id=>(prog[id]||{}).flag); label='🚩 フラグを付けた問題'; }
+  if(!ids.length){
+    toast(mode==='wrong'?'間違えた問題はありません 🎉':mode==='flagged'?'フラグを付けた問題はありません':'対象の問題がありません');
+    return;
+  }
+  beginSession(`${label}（${ids.length}問）`, ids, {});
+}
+function beginSession(label, ids, meta){
+  sess={label, ids, idx:0, res:{}, startedAt:Date.now(), savedAt:Date.now(), meta:meta||{}};
+  saveSess();
+  browseMode=false; returnTo='home';
+  queue=ids.slice(); idx=0;
+  showView('quiz'); renderQ();
+}
+function saveSess(){ if(sess){ sess.savedAt=Date.now(); localStorage.setItem(LS_SESS, JSON.stringify(sess)); } }
+function clearSess(){ sess=null; localStorage.removeItem(LS_SESS); }
+function loadSess(){
+  try{ const s=JSON.parse(localStorage.getItem(LS_SESS)); if(s&&Array.isArray(s.ids)&&s.ids.length){
+    s.ids=s.ids.filter(id=>qById(id));           // 問題データ差し替えに備えて存在確認
+    if(s.ids.length) return s;
+  }}catch(e){}
+  return null;
+}
+function resumeSession(){
+  if(!sess){ toast('再開できるセットがありません'); return; }
+  if(sess.idx>=sess.ids.length){ finishSet(); return; }
+  browseMode=false; returnTo='home';
+  queue=sess.ids.slice(); idx=sess.idx;
+  showView('quiz'); renderQ();
+}
+function discardSession(){
+  if(confirm('前回の続きを破棄します。よろしいですか？（回答済みの記録は残ります）')){
+    clearSess(); renderHome(); toast('破棄しました');
+  }
 }
 
 // ===== 出題 =====
-function startQuiz(mode){
-  browseMode=false;
-  queue=bank.map((_,i)=>i);
-  if(mode==='shuffle') queue.sort(()=>Math.random()-.5);
-  if(mode==='wrong') queue=queue.filter(i=>{const a=(prog[bank[i].id]||{}).attempts||[]; return a.length&&!a[a.length-1].c;});
-  if(mode==='unanswered') queue=queue.filter(i=>!((prog[bank[i].id]||{}).attempts||[]).length);
-  if(mode==='flagged') queue=queue.filter(i=>(prog[bank[i].id]||{}).flag);
-  if(!queue.length){
-    toast(mode==='wrong'?'間違えた問題はありません 🎉': mode==='flagged'?'フラグを付けた問題はありません':'対象の問題がありません');
-    return;
-  }
-  idx=0; showQuiz();
-}
-function showQuiz(){
-  document.getElementById('home').classList.add('hidden');
-  document.getElementById('quiz').classList.remove('hidden');
-  renderQ();
-}
 function renderQ(){
-  current=bank[queue[idx]]; selected=new Set(); answered=false;
+  current=qById(queue[idx]); selected=new Set(); answered=false;
   const multi=current.answers.length>1;
-  // 進捗バー：1問だけの表示や一覧からのジャンプ時は非表示
   const showBar = !browseMode && queue.length>1;
   document.getElementById('pwrap').classList.toggle('hidden', !showBar);
   if(showBar) document.getElementById('pbar').style.width=(100*idx/queue.length)+'%';
-  document.getElementById('qpos').textContent= browseMode? `Q${queue[idx]+1} / 全${bank.length}問` : (queue.length>1? `${idx+1} / ${queue.length} 問` : `Q${queue[idx]+1}`);
+  document.getElementById('qpos').textContent= browseMode
+      ? `Q${qNum(current.id)} / 全${bank.length}問（一覧から表示中）`
+      : `${idx+1} / ${queue.length} 問　—　${sess?sess.label:''}`;
   document.getElementById('qcat').textContent=current.cat;
-  document.getElementById('qtype').textContent=multi?`複数選択（${current.answers.length}つ）`:'単一選択';
+  document.getElementById('qtype').textContent=multi?`複数選択（${current.answers.length}つ選択）`:'単一選択';
   document.getElementById('qtext').textContent=current.text;
   document.getElementById('feedback').classList.add('hidden');
   document.getElementById('btn-answer').classList.remove('hidden');
   document.getElementById('ai-preview').classList.add('hidden');
   document.getElementById('ai-prev-btn').textContent='コピー内容を見る ▾';
+  document.querySelectorAll('#feedback details.acc').forEach(d=>d.open=false);
   document.getElementById('btn-prev').classList.toggle('hidden', idx===0);
+  document.getElementById('btn-pause').textContent = browseMode
+      ? (returnTo==='bank'?'← 問題一覧へ戻る':'← ホームへ戻る')
+      : '中断してホームへ（続きから再開できます）';
   updateFlagBtn();
+
   const box=document.getElementById('choices'); box.innerHTML='';
   current.choices.forEach((c,i)=>{
     const b=document.createElement('button');
     b.className='choice'; b.textContent=String.fromCharCode(65+i)+'. '+c; b.dataset.i=i;
-    b.onclick=()=>{ if(answered)return;
-      if(multi){ selected.has(i)?selected.delete(i):selected.add(i); }
-      else{ selected=new Set([i]); }
-      [...box.children].forEach(x=>x.classList.toggle('selected',selected.has(+x.dataset.i)));
+    b.onclick=()=>{
+      if(answered) return;
+      const need=current.answers.length;
+      if(multi){
+        if(selected.has(i)) selected.delete(i);
+        else{
+          if(selected.size>=need){ toast(`この問題で選べるのは${need}つまでです。変更するには選択済みの選択肢をタップして外してください`); return; }
+          selected.add(i);
+        }
+      } else selected=new Set([i]);
+      syncChoices(); updateAnswerBtn();
     };
     box.appendChild(b);
   });
+  syncChoices(); updateAnswerBtn();
   window.scrollTo(0,0);
 }
+function syncChoices(){
+  const box=document.getElementById('choices');
+  const need=current.answers.length;
+  const full = selected.size>=need;
+  [...box.children].forEach(x=>{
+    const i=+x.dataset.i, on=selected.has(i);
+    x.classList.toggle('selected', on);
+    x.classList.toggle('locked', need>1 && full && !on);
+  });
+}
+function updateAnswerBtn(){
+  const btn=document.getElementById('btn-answer');
+  const need=current.answers.length, ready=(selected.size===need);
+  btn.disabled=!ready;
+  if(ready) btn.textContent='回答する';
+  else if(need>1) btn.textContent=`回答する（あと${need-selected.size}つ選択）`;
+  else btn.textContent='回答する（選択肢を選んでください）';
+}
 function checkAnswer(){
-  if(!selected.size){ toast('選択肢を選んでください'); return; }
+  const need=current.answers.length;
+  if(selected.size!==need) return;
   answered=true;
-  const ok = selected.size===current.answers.length && current.answers.every(a=>selected.has(a));
+  const ok = current.answers.every(a=>selected.has(a));
   const box=document.getElementById('choices');
   [...box.children].forEach(x=>{
     const i=+x.dataset.i;
+    x.classList.remove('locked');
     if(current.answers.includes(i)) x.classList.add('correct');
     else if(selected.has(i)) x.classList.add('wrong');
   });
   p(current.id).attempts.push({t:Date.now(), c:ok}); saveProg();
+  if(sess && !browseMode){ sess.res[current.id]=ok; sess.idx=Math.max(sess.idx, idx+1); saveSess(); }
   document.getElementById('result').innerHTML= ok? '<span class="result-ok">⭕ 正解！</span>':'<span class="result-ng">❌ 不正解</span>';
   document.getElementById('explain').textContent='【解説】'+current.explain;
   const a=p(current.id).attempts;
-  document.getElementById('qhist').textContent='回答履歴: '+a.map(x=>x.c?'○':'×').join(' ');
-  document.getElementById('memo').value=p(current.id).memo||'';
+  document.getElementById('qhist').textContent='この問題の回答履歴: '+a.map(x=>x.c?'○':'×').join(' ');
+  const memo=p(current.id).memo||'';
+  document.getElementById('memo').value=memo;
+  const macc=document.getElementById('memo-acc'); macc.open=!!memo;
+  updateMemoSummary();
   document.getElementById('btn-answer').classList.add('hidden');
   document.getElementById('feedback').classList.remove('hidden');
+  document.getElementById('btn-next').textContent = (!browseMode && idx+1>=queue.length)? '結果を見る 🎉' : '次の問題 →';
 }
-function saveMemo(){ p(current.id).memo=document.getElementById('memo').value; saveProg(); }
+function updateMemoSummary(){
+  const has=!!(document.getElementById('memo').value||'').trim();
+  document.getElementById('memo-summary').textContent= has? '📝 この問題のメモ（記入済み）' : '📝 この問題のメモ';
+}
+function saveMemo(){ p(current.id).memo=document.getElementById('memo').value; saveProg(); updateMemoSummary(); }
 function nextQ(){
   if(idx+1>=queue.length){
-    toast(browseMode?'最後の問題です':'この周回は完了です！おつかれさま 🎉');
-    if(!browseMode) goHome();
-  } else { idx++; renderQ(); }
+    if(browseMode){ toast('最後の問題です'); return; }
+    finishSet(); return;
+  }
+  idx++; if(sess && !browseMode){ sess.idx=Math.max(sess.idx, idx); saveSess(); }
+  renderQ();
 }
 function prevQ(){ if(idx>0){ idx--; renderQ(); } }
-function goHome(){ document.getElementById('quiz').classList.add('hidden'); document.getElementById('home').classList.remove('hidden'); renderHome(); }
+function pauseToHome(){
+  if(browseMode){ browseMode=false; returnTo==='bank'? showBank() : goHome(); return; }
+  saveSess(); goHome(); toast('中断しました。ホームの「前回の続き」から再開できます');
+}
+function goHome(){ browseMode=false; showView('home'); renderHome(); }
 
-// ===== フラグ（後で見返す） =====
+// ===== リザルト =====
+function finishSet(){
+  lastResult={ label:sess.label, ids:sess.ids.slice(), res:Object.assign({},sess.res),
+               ms:Date.now()-sess.startedAt, meta:sess.meta||{} };
+  clearSess();
+  renderResult();
+  showView('resultview');
+  renderHome();
+}
+function renderResult(){
+  const r=lastResult;
+  const answeredIds=r.ids.filter(id=>id in r.res);
+  const okN=answeredIds.filter(id=>r.res[id]).length;
+  const pct= answeredIds.length? Math.round(100*okN/answeredIds.length) : 0;
+  const el=document.getElementById('res-pct');
+  el.textContent=pct+'%';
+  el.className='res-pct'+(pct>=70?' high':pct<50?' low':'');
+  document.getElementById('res-title').textContent=r.label+' の結果';
+  const mm=Math.floor(r.ms/60000), ssec=Math.round((r.ms%60000)/1000);
+  document.getElementById('res-sub').textContent=
+    `${answeredIds.length}問中 ${okN}問正解　・　所要 ${mm}分${ssec}秒`;
+  const c=r.meta.compo;
+  document.getElementById('res-compo').textContent= c?
+    `セット構成：間違い復習 ${c.wrong}問／未回答 ${c.unans}問／再確認 ${c.done}問` : '';
+
+  // 分野別
+  const g={};
+  answeredIds.forEach(id=>{ const q=qById(id); if(!g[q.cat]) g[q.cat]={ok:0,n:0}; g[q.cat].n++; if(r.res[id]) g[q.cat].ok++; });
+  const cb=document.getElementById('res-cats'); cb.innerHTML='';
+  Object.keys(g).forEach(cat=>{
+    const s=g[cat], pp=Math.round(100*s.ok/s.n);
+    const d=document.createElement('div'); d.className='catbar';
+    d.innerHTML=`<div class="cl"><span>${cat}</span><span style="color:var(--sub)">${s.ok}/${s.n}問（${pp}%）</span></div>`+
+                `<div class="bar"><div style="width:${pp}%; background:${pp>=70?'var(--ok)':pp>=50?'var(--accent)':'var(--ng)'}"></div></div>`;
+    cb.appendChild(d);
+  });
+
+  // 間違えた問題
+  const wrongIds=answeredIds.filter(id=>!r.res[id]);
+  const wc=document.getElementById('res-wrong-card'), wl=document.getElementById('res-wrong');
+  wc.classList.toggle('hidden', !wrongIds.length);
+  wl.innerHTML='';
+  wrongIds.forEach(id=>{
+    const q=qById(id);
+    const d=document.createElement('div'); d.className='qlist-item';
+    d.innerHTML=`<div class="dot" style="background:var(--ng)"></div><div style="flex:1">Q${qNum(id)} [${q.cat}] ${q.text.slice(0,30)}…</div>`;
+    d.onclick=()=>{ browseMode=true; returnTo='home'; queue=[id]; idx=0; showView('quiz'); renderQ(); };
+    wl.appendChild(d);
+  });
+  document.getElementById('btn-review-wrong').classList.toggle('hidden', !wrongIds.length);
+}
+function reviewSetWrong(){
+  if(!lastResult) return;
+  const ids=lastResult.ids.filter(id=>(id in lastResult.res) && !lastResult.res[id]);
+  if(!ids.length){ toast('間違えた問題はありません 🎉'); return; }
+  beginSession(`間違いの復習（${ids.length}問）`, shuffle(ids), {});
+}
+
+// ===== 問題データベース =====
+const BANK_FILTERS=[['all','すべて'],['unanswered','未回答'],['wrong','直近が不正解'],['correct','直近が正解'],['flag','🚩 フラグ'],['memo','📝 メモあり']];
+function showBank(){ showView('bankview'); renderBankChips(); renderBank(); }
+function renderBankChips(){
+  const box=document.getElementById('bank-chips'); box.innerHTML='';
+  BANK_FILTERS.forEach(([k,label])=>{
+    const b=document.createElement('button');
+    b.className='chip'+(bankFilter===k?' on':''); b.textContent=label;
+    b.onclick=()=>{ bankFilter=k; renderBankChips(); renderBank(); };
+    box.appendChild(b);
+  });
+}
+function renderBank(){
+  const kw=(document.getElementById('bank-search').value||'').trim();
+  const cat=document.getElementById('bank-cat').value;
+  const list=bank.filter(q=>{
+    if(cat!=='__all__' && q.cat!==cat) return false;
+    if(kw && q.text.indexOf(kw)<0 && !q.choices.some(c=>c.indexOf(kw)>=0)) return false;
+    const pr=prog[q.id]||{}, l=lastAttempt(q.id);
+    if(bankFilter==='unanswered') return !l;
+    if(bankFilter==='wrong')  return l && !l.c;
+    if(bankFilter==='correct')return l && l.c;
+    if(bankFilter==='flag')   return !!pr.flag;
+    if(bankFilter==='memo')   return !!(pr.memo||'').trim();
+    return true;
+  });
+  document.getElementById('bank-count').textContent=`${list.length}問を表示中（全${bank.length}問）`;
+  const el=document.getElementById('qlist'); el.innerHTML='';
+  const ids=list.map(q=>q.id);
+  list.forEach(q=>{
+    const pr=prog[q.id]||{}, a=pr.attempts||[];
+    const last=a.length? a[a.length-1].c : null;
+    const color= last===null? '#c5ccd6' : last? 'var(--ok)':'var(--ng)';
+    const d=document.createElement('div'); d.className='qlist-item';
+    d.innerHTML=`<div class="dot" style="background:${color}"></div>`+
+      `<div style="flex:1">Q${qNum(q.id)} [${q.cat}] ${q.text.slice(0,26)}…${pr.flag?' 🚩':''}${(pr.memo||'').trim()?' 📝':''}</div>`+
+      `<div style="color:var(--sub)">${a.slice(-6).map(x=>x.c?'○':'×').join('')}</div>`;
+    d.onclick=()=>{ browseMode=true; returnTo='bank'; queue=ids; idx=ids.indexOf(q.id); showView('quiz'); renderQ(); };
+    el.appendChild(d);
+  });
+}
+
+// ===== フラグ =====
 function toggleFlag(){
   const e=p(current.id); e.flag=!e.flag; saveProg();
   updateFlagBtn();
-  toast(e.flag?'🚩 フラグを付けました（ホームの「フラグを付けた問題」からまとめて見返せます）':'フラグを外しました');
+  toast(e.flag?'🚩 フラグを付けました（ホームの「フラグ」からまとめて見返せます）':'フラグを外しました');
 }
 function updateFlagBtn(){
   document.getElementById('btn-flag').classList.toggle('on', !!(prog[current.id]&&prog[current.id].flag));
@@ -421,7 +821,9 @@ function buildAiText(){
   return `Salesforce認定Sales Cloudコンサルタント試験の以下の問題について、正解の根拠と、他の選択肢がなぜ不正解かを詳しく解説してください。\n\n【問題】${current.text}\n【選択肢】\n${current.choices.map((c,i)=>String.fromCharCode(65+i)+'. '+c).join('\n')}\n【正解】${current.answers.map(i=>String.fromCharCode(65+i)).join(', ')}`;
 }
 function copyForAI(){
-  navigator.clipboard.writeText(buildAiText()).then(()=>toast('コピーしました。AIチャット（Claude、ChatGPT等）に貼り付けてください')).catch(()=>toast('コピーに失敗しました'));
+  navigator.clipboard.writeText(buildAiText())
+    .then(()=>toast('コピーしました。AIチャット（Claude、ChatGPT等）に貼り付けてください'))
+    .catch(()=>toast('コピーに失敗しました'));
 }
 function toggleAiPreview(){
   const pv=document.getElementById('ai-preview'), btn=document.getElementById('ai-prev-btn');
@@ -432,7 +834,8 @@ function toggleAiPreview(){
 
 // ===== データ管理 =====
 function exportData(){
-  const data={exportedAt:new Date().toISOString(), progress:prog, bank:bank, examDate:localStorage.getItem(LS_EXAM)||null};
+  const data={exportedAt:new Date().toISOString(), progress:prog, bank:bank,
+              examDate:localStorage.getItem(LS_EXAM)||null, session:sess||null};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='salescloud_quiz_backup_'+new Date().toISOString().slice(0,10)+'.json'; a.click();
@@ -449,19 +852,26 @@ function importBank(inp){
       localStorage.setItem(LS_BANK, JSON.stringify(b)); bank=b;
       if(d.progress){ prog=d.progress; saveProg(); }
       if(d.examDate){ localStorage.setItem(LS_EXAM, d.examDate); renderExam(); }
-      toast(b.length+'問を読み込みました'); renderHome();
+      if(d.session){ sess=d.session; saveSess(); } else { clearSess(); }
+      initSelectors(); toast(b.length+'問を読み込みました'); renderHome();
     }catch(err){ toast('読み込み失敗: JSON形式を確認してください'); }
   };
   r.readAsText(f); inp.value='';
 }
 function resetProgress(){
-  if(confirm('学習記録（正誤・メモ・フラグ）をすべて削除します。問題データは残ります。よろしいですか？')){ prog={}; saveProg(); renderHome(); toast('リセットしました'); }
+  if(confirm('学習記録（正誤・メモ・フラグ）と演習中のセットをすべて削除します。問題データは残ります。よろしいですか？')){
+    prog={}; saveProg(); clearSess(); renderHome(); toast('リセットしました');
+  }
 }
 function toast(msg){
   const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2200);
+  setTimeout(()=>t.classList.remove('show'),2600);
 }
+
+// ===== 起動 =====
+sess=loadSess();
 renderExam();
+initSelectors();
 renderHome();
 </script>
 </body>
