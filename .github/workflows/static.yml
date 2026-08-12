@@ -1,0 +1,41 @@
+name: Deploy static content to Pages
+
+on:
+  # main への push で自動デプロイ
+  push:
+    branches: ['main']
+  # Actions タブから手動実行も可能にする（詰まったときの再実行用）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  # 新しいデプロイが来たら古いものを打ち切る（キューの詰まりを防ぐ）
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        # リポジトリ全体（index.html を含む）をそのまま公開
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
